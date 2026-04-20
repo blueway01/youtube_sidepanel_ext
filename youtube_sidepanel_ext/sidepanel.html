@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube SidePlayer Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="container">
+    <!-- ===== ヘッダー ===== -->
+    <header class="hero-header">
+      <div class="header-container">
+        
+        <!-- 1行目: タイトルとコントロール -->
+        <div class="header-top-row">
+          <span class="panel-title-text">SidePlayer Pro</span>
+          <div class="header-right-group">
+            <div class="lang-select-wrap">
+              <span class="lang-icon">🌐</span>
+              <select id="lang-select">
+                <option value="ja">日本語</option>
+                <option value="en">English</option>
+                <option value="ko">한국어</option>
+                <option value="zh">中文</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+                <option value="pt">Português</option>
+                <option value="ru">Русский</option>
+                <option value="it">Italiano</option>
+                <option value="th">ไทย</option>
+                <option value="tr">Türkçe</option>
+                <option value="vi">Tiếng Việt</option>
+              </select>
+            </div>
+            <button id="toggle-settings" class="settings-btn" title="Settings">⚙️</button>
+            <button id="global-close-panel" class="header-close-btn" title="パネルを閉じる">✕</button>
+          </div>
+        </div>
+
+        <!-- 設定パネル -->
+        <div id="settings-panel" style="display: none;">
+          <div class="settings-label">YouTube API Key</div>
+          <input type="password" id="api-key-input" placeholder="AIzaSy...">
+          <div class="settings-actions">
+            <button id="save-settings-btn" class="action-btn" style="border-style: solid; border-color: var(--accent); color: var(--accent);">Save</button>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- ===== タブ切り替え ===== -->
+    <div class="tabs-bar">
+      <button id="tab-videos" class="tab-btn active">Videos</button>
+      <button id="tab-channels" class="tab-btn">Channels</button>
+    </div>
+
+    <div id="content-videos" class="tab-content active">
+
+    <!-- ===== 今のタブから取得バナー (最上部) ===== -->
+    <div class="utils main-banner">
+      <button id="get-current-tab" class="util-btn">
+        <span class="util-icon">📋</span>
+        今のタブから動画を取得
+      </button>
+    </div>
+
+    <!-- ===== 再生中コントロール（再生中のみ表示） ===== -->
+    <div id="playing-info" style="display:none;">
+      <div class="now-playing-row">
+        <div class="status-left">
+          <span id="status-dot" class="pulse-dot"></span>
+          <span class="now-playing-label">再生中</span>
+        </div>
+        <div style="display:flex; gap: 6px;">
+          <button id="side-pip-btn" class="bring-front-btn" style="background: rgba(255, 0, 51, 0.2); border-color: rgba(255, 0, 51, 0.4); color: #fff;" title="常に最前面 (PiPモード)">
+            📌 PiP
+          </button>
+          <button id="bring-to-front-btn" class="bring-front-btn" title="ウィンドウを手前へ">
+            <span class="btn-icon">🔝</span> 手前へ
+          </button>
+        </div>
+      </div>
+      <p id="playing-title" class="playing-title"></p>
+    </div>
+    <!-- ===== 履歴セクション ===== -->
+      <div class="history-actions" style="display:flex; gap: 8px;">
+        <button id="save-history-btn" class="action-btn">💾 TXT保存</button>
+        <button id="clear-history-btn" class="action-btn">🗑 すべて削除</button>
+      </div>
+    </div>
+
+    <!-- ===== チャンネルスクレイパー (New) ===== -->
+    <div id="content-channels" class="tab-content">
+      <div class="scraper-controls">
+        <button id="detect-channels-btn" class="util-btn small-btn">検索結果からリスト化</button>
+        <button id="process-channels-btn" class="util-btn small-btn secondary-btn" style="display:none;">詳細を自動取得 (BG)</button>
+      </div>
+      
+      <div id="scraper-status" class="scraper-status-msg">
+        YouTubeの検索結果（チャンネルフィルタ適用）で実行してください
+      </div>
+
+      <div class="history-section scraper-results">
+        <div class="section-label">📋 抽出リスト</div>
+        <div id="scraper-list" class="history-list">
+          <div class="history-empty">リストが空です</div>
+        </div>
+      </div>
+
+      <div class="history-actions" style="display:flex; gap: 8px;">
+        <button id="export-csv-btn" class="action-btn">📊 Excel保存 (CSV)</button>
+        <button id="clear-scraper-btn" class="action-btn">🗑 クリア</button>
+      </div>
+    </div>
+
+    <!-- ===== 入力エリア（下部） ===== -->
+    <div class="bottom-controls">
+      <!-- 検索窓 -->
+      <div class="search-area">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="currentColor" width="14" height="14" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+          <input type="text" id="search-input" placeholder="YouTubeで検索...">
+          <button id="search-btn" title="検索">検索</button>
+        </div>
+      </div>
+
+      <!-- URL入力・再生 -->
+      <div class="input-row">
+        <input type="text" id="video-url" placeholder="YouTubeのURLを貼り付け..." autocomplete="off" spellcheck="false">
+        <button id="load-btn" class="play-btn" title="再生">▶</button>
+      </div>
+    </div>
+
+    <footer>
+      <p id="footer-main-text">マルチタスクを一段階上へ · YouTube SidePlayer Pro</p>
+      <div class="footer-bottom">
+        <span id="dev-funds-msg" class="dev-funds-tag"></span>
+        <a id="gumroad-link" href="https://ikoibito.gumroad.com/l/lhhxld" target="_blank" class="gumroad-btn"></a>
+      </div>
+      <div id="app-version" class="version-tag"></div>
+    </footer>
+  </div>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
